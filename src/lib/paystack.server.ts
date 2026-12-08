@@ -67,7 +67,7 @@ export async function confirmPayment(reference: string): Promise<{ paid: boolean
 }
 
 /** Subscription events: re-read from Paystack, then grant monthly credits or end the plan. */
-export async function handleSubscriptionEvent(event: string, data: any) {
+export async function handleSubscriptionEvent(event: string, data: any): Promise<unknown> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (event === "charge.success" && typeof data?.reference === "string") {
     const { data: known } = await supabaseAdmin.from("payments").select("id").eq("reference", data.reference).maybeSingle();

@@ -20,7 +20,7 @@ export function PricingCards() {
   const [busy, setBusy] = useState<ProductId | null>(null);
 
   async function buy(id: ProductId) {
-    if (!session) return navigate({ to: "/auth" });
+    if (!session) { navigate({ to: "/auth" }); return; }
     setBusy(id);
     const res = await checkout({ data: { product: id, origin: window.location.origin } }).catch(() => ({ url: null, error: "Payment could not start" }));
     if (res.url) window.location.href = res.url;
