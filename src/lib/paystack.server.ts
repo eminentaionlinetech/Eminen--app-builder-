@@ -67,11 +67,11 @@ export async function confirmPayment(reference: string): Promise<{ paid: boolean
 }
 
 /** Subscription events: re-read from Paystack, then grant monthly credits or end the plan. */
-export async function handleSubscriptionEvent(event: string, data: any): Promise<unknown> {
+export async function handleSubscriptionEvent(event: string, data: any): Promise<void> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (event === "charge.success" && typeof data?.reference === "string") {
     const { data: known } = await supabaseAdmin.from("payments").select("id").eq("reference", data.reference).maybeSingle();
-    if (known) return confirmPayment(data.reference);
+    if (known) { await confirmPayment(data.reference); return; }
     // Renewal charge: verify it, then match a plan by the verified customer email.
     const tx = await paystack(`transaction/verify/${encodeURIComponent(data.reference)}`);
     const product = (Object.keys(PRODUCTS) as ProductId[]).find((k) => PRODUCTS[k].recurring && tx.plan_object?.name === PRODUCTS[k].name);
