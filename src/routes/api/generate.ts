@@ -27,10 +27,10 @@ export const Route = createFileRoute("/api/generate")({
         const { data: last } = await supabaseAdmin.from("project_versions").select("code").eq("project_id", projectId).order("created_at", { ascending: false }).limit(1).maybeSingle();
 
         const chargeRef = `gen:${crypto.randomUUID()}`;
-        const { data: balance } = await supabaseAdmin.rpc("change_credits", { _user: userId, _delta: -GENERATION_COST, _reason: "Generation", _ref: chargeRef });
+        const { data: balance } = await supabaseAdmin.rpc("spend_credits", { _user: userId, _cost: GENERATION_COST, _reason: "Generation", _ref: chargeRef });
         if (balance === null) return Response.json({ error: "Not enough credits. Top up to keep building." }, { status: 402 });
 
-        const refund = () => supabaseAdmin.rpc("change_credits", { _user: userId, _delta: GENERATION_COST, _reason: "Refund: generation failed", _ref: `refund:${chargeRef}` });
+        const refund = () => supabaseAdmin.rpc("refund_credits", { _ref: chargeRef });
         const userText = last?.code
           ? `Here is the current app:\n\`\`\`html\n${last.code}\n\`\`\`\nApply this change and return the full updated document: ${prompt}`
           : prompt;

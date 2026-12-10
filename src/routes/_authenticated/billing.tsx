@@ -43,7 +43,8 @@ function Billing() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-border bg-card p-6 glow">
           <p className="text-sm text-muted-foreground">Credit balance</p>
-          <p className="font-display text-5xl font-bold" data-testid="billing-credits">{p?.credits ?? "…"}</p>
+          <p className="font-display text-5xl font-bold" data-testid="billing-credits">{account.data?.total ?? "…"}</p>
+          <p className="text-sm text-muted-foreground">{p ? `${p.daily_credits} free today (resets daily) + ${p.credits} purchased` : ""}</p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">Plan</p>

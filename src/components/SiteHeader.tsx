@@ -33,9 +33,10 @@ export function SiteHeader() {
           {session ? (
             <>
               <Button asChild variant="ghost" size="sm"><Link to="/dashboard">Projects</Link></Button>
+              {account.data?.isAdmin && <Button asChild variant="ghost" size="sm"><Link to="/admin">Admin</Link></Button>}
               <Link to="/billing" className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm" aria-label="Credits">
                 <Coins className="h-4 w-4 text-accent" />
-                <span data-testid="credit-balance">{account.data?.profile.credits ?? "…"}</span>
+                <span data-testid="credit-balance">{account.data?.total ?? "…"}</span>
               </Link>
               <Button variant="outline" size="sm" onClick={signOut}>Log out</Button>
             </>

@@ -7,11 +7,15 @@ export const getAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const [{ data: profile }, { data: ledger }] = await Promise.all([
-      supabase.from("profiles").select("credits, plan, plan_renews_at, email").eq("id", userId).maybeSingle(),
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("refresh_daily_credits", { _user: userId });
+    const [{ data: profile }, { data: ledger }, { data: admin }] = await Promise.all([
+      supabase.from("profiles").select("credits, daily_credits, plan, plan_renews_at, email").eq("id", userId).maybeSingle(),
       supabase.from("credit_ledger").select("id, delta, reason, created_at").order("created_at", { ascending: false }).limit(50),
+      supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     ]);
-    return { profile: profile ?? { credits: 0, plan: "free", plan_renews_at: null, email: null }, ledger: ledger ?? [] };
+    const p = profile ?? { credits: 0, daily_credits: 0, plan: "free", plan_renews_at: null, email: null };
+    return { profile: p, total: p.credits + p.daily_credits, isAdmin: admin === true, ledger: ledger ?? [] };
   });
 
 export const listProjects = createServerFn({ method: "GET" })
@@ -93,4 +97,24 @@ export const verifyPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { confirmPayment } = await import("./paystack.server");
     try { return await confirmPayment(data.reference); } catch { return { paid: false }; }
+  });
+
+export const adminListUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: isAdmin } = await supabaseAdmin.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (isAdmin !== true) throw new Error("Admins only");
+    const [{ data: profiles }, { data: projects }, { data: roles }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id, email, credits, daily_credits, daily_reset_on, plan, created_at").order("created_at", { ascending: false }).limit(500),
+      supabaseAdmin.from("projects").select("id, user_id, name, published").order("updated_at", { ascending: false }).limit(2000),
+      supabaseAdmin.from("user_roles").select("user_id, role"),
+    ]);
+    const today = new Date().toISOString().slice(0, 10);
+    return (profiles ?? []).map((u) => ({
+      id: u.id, email: u.email, plan: u.plan, purchased: u.credits,
+      admin: (roles ?? []).some((r) => r.user_id === u.id && r.role === "admin"),
+      daily: u.daily_reset_on === today ? u.daily_credits : null,
+      projects: (projects ?? []).filter((p) => p.user_id === u.id).map((p) => ({ id: p.id, name: p.name, published: p.published })),
+    }));
   });

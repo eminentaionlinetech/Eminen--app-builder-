@@ -17,6 +17,7 @@ export type Database = {
       credit_ledger: {
         Row: {
           created_at: string
+          daily_delta: number
           delta: number
           id: string
           reason: string
@@ -26,6 +27,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          daily_delta?: number
           delta: number
           id?: string
           reason: string
@@ -34,6 +36,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          daily_delta?: number
           delta?: number
           id?: string
           reason?: string
@@ -86,6 +89,8 @@ export type Database = {
         Row: {
           created_at: string
           credits: number
+          daily_credits: number
+          daily_reset_on: string | null
           email: string | null
           id: string
           paystack_subscription_code: string | null
@@ -96,6 +101,8 @@ export type Database = {
         Insert: {
           created_at?: string
           credits?: number
+          daily_credits?: number
+          daily_reset_on?: string | null
           email?: string | null
           id: string
           paystack_subscription_code?: string | null
@@ -105,6 +112,8 @@ export type Database = {
         Update: {
           created_at?: string
           credits?: number
+          daily_credits?: number
+          daily_reset_on?: string | null
           email?: string | null
           id?: string
           paystack_subscription_code?: string | null
@@ -183,6 +192,25 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -199,9 +227,22 @@ export type Database = {
           name: string
         }[]
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      refresh_daily_credits: { Args: { _user: string }; Returns: undefined }
+      refund_credits: { Args: { _ref: string }; Returns: undefined }
+      spend_credits: {
+        Args: { _cost: number; _reason: string; _ref: string; _user: string }
+        Returns: number
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -328,6 +369,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

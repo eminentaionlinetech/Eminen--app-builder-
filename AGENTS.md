@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Credits and roles
+- Spend credits only via `spend_credits`/`refund_credits` RPCs (service role): daily bucket first, then purchased; daily refill is lazy in `refresh_daily_credits` (UTC day). Why: no cron, no rollover, purchased credits never erased.
+- Admin = row in `user_roles`, granted by trigger on verified owner email; check with `has_role` server-side. Why: clients cannot edit roles or credits.

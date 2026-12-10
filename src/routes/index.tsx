@@ -27,7 +27,7 @@ function Index() {
   return (
     <main className="bg-aurora">
       <section className="mx-auto max-w-4xl px-4 pb-16 pt-20 text-center sm:pt-28">
-        <p className="mx-auto mb-5 w-fit rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">10 free credits when you sign up</p>
+        <p className="mx-auto mb-5 w-fit rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">5 free credits every day</p>
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-6xl">
           Turn a prompt into a <span className="text-gradient-brand">working web app</span>
         </h1>
