@@ -1,7 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { PricingCards } from "@/components/PricingCards";
 
 export const Route = createFileRoute("/pricing")({
+  // Keep pricing ready to restore when USD payments are available.
+  beforeLoad: () => {
+    throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Pricing — Eminent App Builder" },

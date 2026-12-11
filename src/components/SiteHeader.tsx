@@ -29,7 +29,6 @@ export function SiteHeader() {
           <span className="hidden sm:inline">Eminent</span>
         </Link>
         <nav className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <Button asChild variant="ghost" size="sm"><Link to="/pricing">Pricing</Link></Button>
           {session ? (
             <>
               <Button asChild variant="ghost" size="sm"><Link to="/dashboard">Projects</Link></Button>
