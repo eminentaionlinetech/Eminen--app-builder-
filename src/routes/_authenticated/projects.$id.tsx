@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SandboxPreview } from "@/components/SandboxPreview";
+import { PublishedProjectLink } from "@/components/PublishedProjectLink";
+import { buildProjectZip, downloadProjectZip } from "@/lib/project-export";
 import { supabase } from "@/integrations/supabase/client";
 import { getProject, updateProject } from "@/lib/app.functions";
 
@@ -15,7 +17,7 @@ const projectQuery = (id: string, fn: (id: string) => ReturnType<typeof getProje
   queryOptions({ queryKey: ["project", id], queryFn: async () => { const r = await fn(id); if (!r) throw notFound(); return r; } });
 
 export const Route = createFileRoute("/_authenticated/projects/$id")({
-  head: () => ({ meta: [{ title: "Builder — Eminent" }, { name: "description", content: "Build your app with prompts." }] }),
+  head: () => ({ meta: [{ title: "Builder — Eminent" }, { name: "description", content: "Build your app with prompts." }, { property: "og:title", content: "Builder — Eminent" }, { property: "og:description", content: "Build, preview, publish, and download your project." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(projectQuery(params.id, (id) => getProject({ data: { id } }))),
   notFoundComponent: () => <p className="p-10 text-center">Project not found. <Link to="/dashboard" className="underline">Back to projects</Link></p>,
   errorComponent: () => <p className="p-10 text-center">This project didn't load. <Link to="/dashboard" className="underline">Back to projects</Link></p>,
@@ -34,12 +36,27 @@ function Builder() {
   const chatEnd = useRef<HTMLDivElement>(null);
   const { project, versions } = data;
   const latest = versions.at(-1);
+  const [exportFile, setExportFile] = useState<{ code: string; name: string; blob: Blob } | null>(null);
+  const [exportError, setExportError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setExportFile(null);
+    setExportError(false);
+    if (latest) {
+      buildProjectZip(project.name, latest.code).then((blob) => {
+        if (!cancelled) setExportFile({ code: latest.code, name: project.name, blob });
+      }).catch(() => { if (!cancelled) setExportError(true); });
+    }
+    return () => { cancelled = true; };
+  }, [latest?.code, project.name]);
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: "end" }); }, [versions.length, streaming]);
 
   const publishM = useMutation({
     mutationFn: (published: boolean) => update({ data: { id, published } }),
     onSuccess: (_r, published) => { qc.invalidateQueries({ queryKey: ["project", id] }); qc.invalidateQueries({ queryKey: ["projects"] }); toast.success(published ? "Published!" : "Unpublished"); },
+    onError: () => toast.error("Couldn't update publishing. Please try again."),
   });
 
   async function generate(e: FormEvent) {
@@ -77,18 +94,9 @@ function Builder() {
     setStreaming(null);
   }
 
-  async function download() {
-    if (!latest) return;
-    const { default: JSZip } = await import("jszip");
-    const zip = new JSZip();
-    zip.file("index.html", latest.code);
-    zip.file("README.md", `# ${project.name}\n\nBuilt with Eminent App Builder. Open index.html in a browser or upload it to any static host.\n`);
-    const blob = await zip.generateAsync({ type: "blob" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${project.name.replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "project"}.zip`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  function download() {
+    if (!exportFile || exportFile.code !== latest?.code || exportFile.name !== project.name) return;
+    downloadProjectZip(exportFile.blob, project.name);
   }
 
   const chat = (
@@ -136,7 +144,7 @@ function Builder() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-4 py-2">
         <h1 className="truncate font-display font-semibold">{project.name}</h1>
         <div className="flex shrink-0 gap-1">
-          <Button size="sm" variant="outline" onClick={download} disabled={!latest}><Download /><span className="hidden sm:inline">Download</span></Button>
+          <Button size="sm" variant="outline" aria-label="Download ZIP" title={exportError ? "An asset couldn't be downloaded. Reload to retry." : exportFile ? "Download ZIP" : "Preparing ZIP…"} onClick={download} disabled={!exportFile || exportFile.code !== latest?.code || exportFile.name !== project.name}><Download /><span className="hidden sm:inline">Download</span></Button>
           {project.published && (
             <Button size="sm" variant="ghost" asChild><Link to="/p/$slug" params={{ slug: project.slug }} target="_blank"><ExternalLink /><span className="hidden sm:inline">Open</span></Link></Button>
           )}
@@ -145,6 +153,8 @@ function Builder() {
           </Button>
         </div>
       </div>
+      {project.published && <PublishedProjectLink slug={project.slug} name={project.name} />}
+      {exportError && <p role="alert" className="px-4 py-2 text-sm text-destructive">An asset couldn't be downloaded. Reload to retry the ZIP.</p>}
       <div className="md:hidden px-4 pt-2">
         <Tabs value={tab} onValueChange={(v) => setTab(v as "chat" | "preview")}>
           <TabsList className="w-full"><TabsTrigger value="chat" className="flex-1">Chat</TabsTrigger><TabsTrigger value="preview" className="flex-1">Preview</TabsTrigger></TabsList>

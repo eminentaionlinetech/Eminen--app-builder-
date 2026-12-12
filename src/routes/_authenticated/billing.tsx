@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
     const r = s["reference"] ?? s["trxref"];
     return typeof r === "string" ? { reference: r } : {};
   },
-  head: () => ({ meta: [{ title: "Credits & billing — Eminent" }, { name: "description", content: "Your credits, plan and history." }] }),
+  head: () => ({ meta: [{ title: "Credits & billing — Eminent" }, { name: "description", content: "Your credits, plan and history." }, { property: "og:title", content: "Credits & billing — Eminent" }, { property: "og:description", content: "Your credits, plan and history." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Billing,
 });
 

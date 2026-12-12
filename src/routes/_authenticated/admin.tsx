@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListUsers } from "@/lib/app.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — Eminent" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin — Eminent" }, { name: "description", content: "Eminent account and project administration." }, { property: "og:title", content: "Admin — Eminent" }, { property: "og:description", content: "Eminent account and project administration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 

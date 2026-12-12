@@ -11,7 +11,7 @@ import { createProject, deleteProject, listProjects, updateProject } from "@/lib
 const projectsQuery = (fn: () => ReturnType<typeof listProjects>) => queryOptions({ queryKey: ["projects"], queryFn: fn });
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Your projects — Eminent" }, { name: "description", content: "Your saved Eminent projects." }] }),
+  head: () => ({ meta: [{ title: "Your projects — Eminent" }, { name: "description", content: "Your saved Eminent projects." }, { property: "og:title", content: "Your projects — Eminent" }, { property: "og:description", content: "Your saved Eminent projects." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery(() => listProjects())),
   component: Dashboard,
 });
