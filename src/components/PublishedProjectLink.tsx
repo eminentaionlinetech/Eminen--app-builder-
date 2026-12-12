@@ -24,7 +24,7 @@ export function PublishedProjectLink({ slug, name }: { slug: string; name: strin
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 break-all text-sm text-primary underline" aria-label="Public project link">{url}</a>
+      <a href={url} target="_blank" rel="noopener noreferrer" className="min-w-0 basis-full break-all text-sm text-primary underline sm:flex-1 sm:basis-0" aria-label="Public project link">{url}</a>
       <div className="flex shrink-0 gap-1">
         <Button size="sm" variant="outline" onClick={copy}><Copy />Copy</Button>
         <Button size="sm" variant="outline" onClick={share}><Share2 />Share</Button>

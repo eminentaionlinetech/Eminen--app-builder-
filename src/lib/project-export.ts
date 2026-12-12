@@ -68,7 +68,8 @@ export async function buildProjectZip(name: string, code: string): Promise<Blob>
     const link = doc.createElement("link");
     link.rel = "stylesheet";
     link.href = path;
-    if (node.media) link.media = node.media;
+    const media = node.getAttribute("media");
+    if (media) link.media = media;
     node.replaceWith(link);
   }
   for (const node of doc.querySelectorAll("script:not([src])")) {
